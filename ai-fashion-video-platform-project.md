@@ -294,27 +294,33 @@ data/logs/
 
 ### 8.3 generation_jobs
 
-`id UUID PK`、`product_id FK`、`workflow_version`、`status`、`current_stage`、`approved_image_asset_id`、`retry_count`、`estimated_cost`、`actual_cost`、`error_code`、`error_message`、`lease_until`、`created_at`、`updated_at`。
+`id UUID PK`、`product_id FK`、`batch_id FK NULL`、`workflow_version`、`status`、`current_stage`、`approved_image_asset_id`、`retry_count`、`estimated_cost`、`actual_cost`、`error_code`、`error_message`、`lease_until`、`created_at`、`updated_at`。
 
-### 8.4 shots
+### 8.4 generation_batches
+
+`id UUID PK`、`name`、`status`、`created_at`、`updated_at`。
+
+批次状态为 `CREATED`、`RUNNING`、`PAUSED`、`CANCELLED` 或 `COMPLETED`；一个任务最多归属一个批次。
+
+### 8.5 shots
 
 `id UUID PK`、`job_id FK`、`shot_no 1..3`、`template_version`、`duration_ms`、`prompt`、`voice_text`、`status`、`provider`、`provider_job_id`、`output_asset_id`、`attempt_count`、`actual_cost`。
 
 唯一约束：`(job_id, shot_no)`。
 
-### 8.5 stage_executions
+### 8.6 stage_executions
 
 用于幂等和恢复：`id`、`job_id`、`stage`、`resource_key`、`attempt`、`idempotency_key UNIQUE`、`provider_request_id`、`status`、`started_at`、`finished_at`、`error_detail jsonb`。
 
-### 8.6 reviews
+### 8.7 reviews
 
 `id`、`job_id`、`asset_id`、`review_type`、`decision`、`comment`、`created_at`。拒绝和重生成时 `comment` 必填。
 
-### 8.7 provider_calls
+### 8.8 provider_calls
 
 `id`、`job_id`、`provider`、`operation`、`model`、`provider_request_id`、`request_summary jsonb`、`response_status`、`latency_ms`、`cost`、`created_at`。不得保存 API Key 和完整签名 URL。
 
-### 8.8 provider_profiles
+### 8.9 provider_profiles
 
 用于保存可选择的模型配置。API Key 不直接保存到数据库，数据库只保存密钥引用。
 
@@ -331,13 +337,13 @@ data/logs/
 | CREATED | 未开始 | PREPROCESSING、CANCELLED |
 | PREPROCESSING | 图片处理中 | IMAGE_QUEUED、FAILED、CANCELLED |
 | IMAGE_QUEUED | 图片排队中 | IMAGE_GENERATING、CANCELLED |
-| IMAGE_GENERATING | 模特图生成中 | IMAGE_REVIEW、RETRY_WAIT、FAILED |
-| IMAGE_REVIEW | 待审核模特图 | STORYBOARD_READY、IMAGE_QUEUED、REJECTED |
-| STORYBOARD_READY | 分镜已生成 | VIDEO_QUEUED、FAILED |
+| IMAGE_GENERATING | 模特图生成中 | IMAGE_REVIEW、RETRY_WAIT、FAILED、CANCELLED |
+| IMAGE_REVIEW | 待审核模特图 | STORYBOARD_READY、IMAGE_QUEUED、REJECTED、CANCELLED |
+| STORYBOARD_READY | 分镜已生成 | VIDEO_QUEUED、FAILED、CANCELLED |
 | VIDEO_QUEUED | 视频排队中 | VIDEO_GENERATING、CANCELLED |
-| VIDEO_GENERATING | 视频生成中 | ASSEMBLING、RETRY_WAIT、FAILED |
-| ASSEMBLING | 成片合成中 | FINAL_REVIEW、RETRY_WAIT、FAILED |
-| FINAL_REVIEW | 待审核成片 | COMPLETED、VIDEO_QUEUED、REJECTED |
+| VIDEO_GENERATING | 视频生成中 | ASSEMBLING、RETRY_WAIT、FAILED、CANCELLED |
+| ASSEMBLING | 成片合成中 | FINAL_REVIEW、RETRY_WAIT、FAILED、CANCELLED |
+| FINAL_REVIEW | 待审核成片 | COMPLETED、VIDEO_QUEUED、REJECTED、CANCELLED |
 | RETRY_WAIT | 等待重试 | 对应阶段、FAILED、CANCELLED |
 | COMPLETED | 已完成 | 无 |
 | REJECTED | 已拒绝 | 无 |
@@ -664,48 +670,79 @@ FAILED_ASSET_RETENTION_DAYS=30
 
 | 编号 | 优先级 | 任务 | 完成条件 | 依赖 | 状态 |
 |---|---|---|---|---|---|
-| POC-001 | P0 | 准备 10 SKU 验证集 | 图片、真实卖点和特征清单齐全 | 无 | 未开始 |
+| POC-001 | P0 | 准备 10 SKU 验证集 | 图片、真实卖点和特征清单齐全 | 无 | 已完成 |
 | POC-002 | P0 | 确认图片 Provider | 锁定 OpenAI `image2`；支持 OpenAI 兼容协议的第三方 API；配置 API Key、Base URL、Model Name | 无 | 已完成 |
 | POC-003 | P0 | 确认视频 Provider | v1.0 锁定 MiniMax M3；后续通过 Provider 注册表扩展其他模型 | 无 | 已完成 |
 | POC-004 | P0 | 确认语音 Provider | v1.0 采用开源语音模型，支持远程 API 和本地 HTTP 服务，配置可选模型 | 无 | 已完成 |
-| POC-005 | P0 | 验证图片模型 | 10 SKU 测试达到 Go 标准 | POC-001,POC-002 | 未开始 |
+| POC-005 | P0 | 验证图片模型 | 10 SKU 测试达到 Go 标准 | POC-001,POC-002 | 进行中 |
 | POC-006 | P0 | 验证视频模型 | 10 SKU 镜头测试达到 Go 标准 | POC-003,POC-005 | 未开始 |
 | POC-007 | P0 | 验证稳定性和耗时 | 单 SKU 成功率、P50/P95 时间、失败类型报告；成本只作记录，不作为选型阻塞条件 | POC-004,POC-006 | 未开始 |
 | POC-008 | P0 | Go/No-Go 决策 | Go 后锁定首版 Provider 配置 | POC-007 | 未开始 |
+
+#### 19.1 实施记录（2026-08-18）
+
+- `POC-001` 已从“进行中”更新为“已完成”，交付物包括 `docs/poc/sku-validation-set.json`、10 张验证图片、生成脚本、校验脚本和测试；用户已确认临时卖点可用于当前 POC。
+- `POC-001` 验收证据：`python scripts/validate_poc_dataset.py` 通过；`python -m pytest` 通过 12 项；manifest 包含 10 个唯一 SKU，每个 SKU 有卖点、3-5 个必须保持特征和对应图片引用。
+- 业务边界：本批为 `mixed_fixture`，临时卖点已获用户确认并可用于当前 POC；正式业务验收前仍需用真实 SKU 事实复核商品名称、材质和卖点。
+- 已接收 5 张用户提供的候选白底图：3 张已作为候选资源纳入 `POC-SKU-008` 至 `POC-SKU-010`，1 张保留为候补，1 张因含上下装两件商品不纳入主集；临时卖点根据图片可见内容生成，并标记为 `provisional_visual_inference`。图片接收记录、文件哈希和校验结果见 `docs/poc/incoming-image-review.md`。验证集因此调整为 `mixed_fixture`，但业务事实仍待确认。
+- `POC-005` 已更新为“进行中”：开始建立 10 SKU 图片模型验证计划、提示词快照、两轮候选图限制、Go/No-Go 评分表和可重复运行脚本。
+- `POC-005` 当前证据：`python scripts/run_image_model_poc.py` 已生成 10 SKU 验证计划，结果文件为 `docs/poc/image-model-validation.json`；报告显示 `image2`、每 SKU 两轮/每轮两张、Go 阈值 8 个 SKU。当前没有 `.env` 或 `IMAGE_API_KEY`，实际供应商调用数为 0，因此尚不能标记“已完成”。
 
 ### 19.2 ARCH/INF：架构和基础设施
 
 | 编号 | 优先级 | 任务 | 完成条件 | 依赖 | 状态 |
 |---|---|---|---|---|---|
-| ARCH-001 | P0 | 初始化仓库 | 前端、后端、Worker、迁移和测试目录 | POC-008 | 未开始 |
-| ARCH-002 | P0 | 数据库模型 | Alembic 初始迁移和数据字典 | ARCH-001 | 未开始 |
-| ARCH-003 | P0 | 任务状态机 | 状态转换、非法转换测试和事件记录 | ARCH-002 | 未开始 |
-| ARCH-004 | P0 | Provider 契约 | 三种 Adapter、Provider 注册表和统一错误码 | ARCH-001,POC-008 | 未开始 |
-| ARCH-005 | P0 | 幂等和租约 | 唯一键、事务、租约及恢复测试 | ARCH-002,ARCH-003 | 未开始 |
-| ARCH-006 | P1 | 模板版本规范 | 图片、视频和分镜模板版本化 | ARCH-001 | 未开始 |
-| ARCH-007 | P0 | Provider Profile 配置 | API Key、Base URL、Model Name、模式、启用状态和能力选择 | ARCH-004 | 未开始 |
-| INF-001 | P0 | Docker Compose | 六个服务在目标电脑启动 | ARCH-001 | 未开始 |
-| INF-002 | P0 | PostgreSQL/Redis | 健康检查和持久卷 | INF-001 | 未开始 |
-| INF-003 | P0 | 素材目录 | 安全路径和完整目录结构 | INF-001 | 未开始 |
-| INF-004 | P0 | Celery 队列 | 图片、视频、合成独立队列 | INF-002 | 未开始 |
-| INF-005 | P0 | Nginx 本地入口 | 只绑定 127.0.0.1:17860 | INF-001 | 未开始 |
-| INF-006 | P1 | 日志和健康检查 | 可追踪、脱敏、显示磁盘和组件状态 | INF-002,INF-003 | 未开始 |
-| INF-007 | P1 | 备份和恢复 | 脚本和一次恢复演练 | INF-002,INF-003 | 未开始 |
+| ARCH-001 | P0 | 初始化仓库 | 前端、后端、Worker、迁移和测试目录 | POC-008 | 待审核 |
+| ARCH-002 | P0 | 数据库模型 | Alembic 初始迁移和数据字典 | ARCH-001 | 待审核 |
+| ARCH-003 | P0 | 任务状态机 | 状态转换、非法转换测试和事件记录 | ARCH-002 | 待审核 |
+| ARCH-004 | P0 | Provider 契约 | 三种 Adapter、Provider 注册表和统一错误码 | ARCH-001,POC-008 | 待审核 |
+| ARCH-005 | P0 | 幂等和租约 | 唯一键、事务、租约及恢复测试 | ARCH-002,ARCH-003 | 待审核 |
+| ARCH-006 | P1 | 模板版本规范 | 图片、视频和分镜模板版本化 | ARCH-001 | 待审核 |
+| ARCH-007 | P0 | Provider Profile 配置 | API Key、Base URL、Model Name、模式、启用状态和能力选择 | ARCH-004 | 待审核 |
+| INF-001 | P0 | Docker Compose | 六个服务在目标电脑启动 | ARCH-001 | 待审核 |
+| INF-002 | P0 | PostgreSQL/Redis | 健康检查和持久卷 | INF-001 | 待审核 |
+| INF-003 | P0 | 素材目录 | 安全路径和完整目录结构 | INF-001 | 待审核 |
+| INF-004 | P0 | Celery 队列 | 图片、视频、合成独立队列 | INF-002 | 待审核 |
+| INF-005 | P0 | Nginx 本地入口 | 只绑定 127.0.0.1:17860 | INF-001 | 待审核 |
+| INF-006 | P1 | 日志和健康检查 | 可追踪、脱敏、显示磁盘和组件状态 | INF-002,INF-003 | 待审核 |
+| INF-007 | P1 | 备份和恢复 | 脚本和一次恢复演练 | INF-002,INF-003 | 待审核 |
+
+#### 19.2 实施记录（2026-08-18）
+
+- 已交付前端、FastAPI 后端、Celery Worker、Alembic 初始迁移、测试目录、Compose 六服务、PostgreSQL/Redis 持久目录、Nginx 本地入口、Provider 契约/Profile、状态机、幂等租约、模板版本、脱敏日志、备份恢复脚本和数据字典。
+- 验收证据：`python -m pytest` 通过 10 项；前端 `npm run build` 通过；Alembic 在 PostgreSQL 升级至 `0001_initial (head)`；六个 Compose 服务运行；`http://127.0.0.1:17860/healthz` 返回 200；系统健康接口四个组件均为 `ok`；通过入口完成商品创建、图片上传、任务启动并由 Worker 推进至 `IMAGE_QUEUED`；备份恢复到临时数据库包含 10 张业务表。
+- `POC-008` 尚未完成，因此本节任务统一保留为 `待审核`，不提前标记 `已完成`。
 
 ### 19.3 BE：商品和工作流
 
 | 编号 | 优先级 | 任务 | 完成条件 | 依赖 | 状态 |
 |---|---|---|---|---|---|
-| BE-001 | P0 | 商品 CRUD | API、校验和 SKU 唯一测试 | ARCH-002 | 未开始 |
-| BE-002 | P0 | 单图上传 | 第二张返回 409；文件和路径校验通过 | BE-001,INF-003 | 未开始 |
-| BE-003 | P0 | 图片预处理 | 色彩、裁剪、透明图、白底图和缩略图 | BE-002 | 未开始 |
-| BE-004 | P0 | 任务创建 | 输入和预算不通过时不进入队列 | ARCH-003,BE-003 | 未开始 |
-| BE-005 | P0 | 工作流编排 | 从预处理到最终审核的完整状态流 | ARCH-005,INF-004 | 未开始 |
-| BE-006 | P0 | 重试和取消 | 错误分类、单镜头重试和取消正确 | BE-005 | 未开始 |
-| BE-007 | P1 | 事件时间线 | 所有状态变化可审计 | BE-005 | 未开始 |
-| BE-008 | P1 | CSV 批量导入 | 每行一个 SKU 和图片，逐行错误报告 | BE-001,BE-002 | 未开始 |
-| BE-009 | P1 | 批次管理 | 创建、暂停、恢复、取消和汇总 | BE-005,BE-008 | 未开始 |
-| BE-010 | P1 | 清理策略 | 临时、失败和最终素材按规则处理 | BE-005,INF-003 | 未开始 |
+| BE-001 | P0 | 商品 CRUD | API、校验和 SKU 唯一测试 | ARCH-002 | 已完成 |
+| BE-002 | P0 | 单图上传 | 第二张返回 409；文件和路径校验通过 | BE-001,INF-003 | 已完成 |
+| BE-003 | P0 | 图片预处理 | 色彩、裁剪、透明图、白底图和缩略图 | BE-002 | 已完成 |
+| BE-004 | P0 | 任务创建 | 输入和预算不通过时不进入队列 | ARCH-003,BE-003 | 已完成 |
+| BE-005 | P0 | 工作流编排 | 从预处理到最终审核的完整状态流 | ARCH-005,INF-004 | 已完成 |
+| BE-006 | P0 | 重试和取消 | 错误分类、单镜头重试和取消正确 | BE-005 | 已完成 |
+| BE-007 | P1 | 事件时间线 | 所有状态变化可审计 | BE-005 | 已完成 |
+| BE-008 | P1 | CSV 批量导入 | 每行一个 SKU 和图片，逐行错误报告 | BE-001,BE-002 | 已完成 |
+| BE-009 | P1 | 批次管理 | 创建、暂停、恢复、取消和汇总 | BE-005,BE-008 | 已完成 |
+| BE-010 | P1 | 清理策略 | 临时、失败和最终素材按规则处理 | BE-005,INF-003 | 已完成 |
+
+#### 19.3 实施记录（2026-08-18）
+
+- `BE-005` 已从“进行中”更新为“已完成”。交付物包括 `backend/app/workflow.py` 的本地编排服务、分阶段 Worker 任务路由、`current_stage` 与 `job_events.stage` 同步，以及图片审核通过后幂等创建的三镜头分镜。
+- `BE-005` 验收证据：`python -m pytest` 通过 33 项；`python -m compileall -q backend worker tests` 通过。`tests/test_workflow.py` 覆盖预处理、图片排队/生成/审核、分镜、视频排队/生成、三镜头完成检查、合成、最终审核和非法提前合成。
+- 实施边界：本任务只实现本地状态编排和队列路由，未调用或模拟任何图片、视频或语音供应商 API；Provider 调用、轮询、下载与费用归属继续由后续 AI/VID 任务实现。
+- `BE-006` 已从“进行中”更新为“已完成”。交付物包括错误码分类、`RETRY_WAIT`/`FAILED` 恢复、任务重试接口、单镜头重试接口和覆盖生成/合成阶段的取消处理；取消后未完成镜头进入 `CANCELLED`，后续 Worker 不得继续推进任务。
+- `BE-006` 验收证据：`python -m pytest` 通过 38 项；覆盖可重试与不可重试错误、任务恢复、单镜头重试、生成中取消、取消后禁止重试，以及对应 HTTP 路由。
+- `BE-007` 已从“进行中”更新为“已完成”。交付物包括任务创建初始事件、阶段化状态事件和稳定排序的事件时间线接口。
+- `BE-007` 验收证据：`python -m pytest` 通过 39 项；覆盖创建事件、状态阶段、时间线查询和完整工作流事件顺序。
+- `BE-008` 已从“进行中”更新为“已完成”。交付物包括 UTF-8 CSV 解析、逐行商品与白底图导入、路径安全校验、部分成功结果和容器 `CSV_IMPORT_ROOT` 配置。
+- `BE-008` 验收证据：`python -m pytest` 通过 41 项；覆盖有效/无效混合行、缺少列、图片格式、重复 SKU、路径越界和逐行错误报告。
+- `BE-009` 已从“进行中”更新为“已完成”。交付物包括批次模型和 `0002_batch_management` 迁移、批次创建/启动/暂停/恢复/取消接口、任务归属约束和状态/费用汇总；暂停批次阻止新的阶段派发，取消只停止未完成任务。
+- `BE-009` 验收证据：`python -m pytest` 通过 43 项；`$env:DATABASE_URL='sqlite://'; alembic upgrade head` 在内存 SQLite 上升级成功，并覆盖批次生命周期、重复任务归属、汇总和暂停保护。
+- `BE-010` 已从“进行中”更新为“已完成”。交付物包括安全白名单清理服务、默认 dry-run 的清理接口、CLI 清理脚本和清理策略文档；原图与最终输出目录始终不在删除范围内，数据库仍引用的临时资产会被保护。
+- `BE-010` 验收证据：`python -m pytest` 通过 44 项；`python scripts/cleanup.py --dry-run --data-root data` 执行成功，报告当前无待清理文件。
 
 ### 19.4 AI：图片和分镜
 
@@ -736,13 +773,13 @@ FAILED_ASSET_RETENTION_DAYS=30
 
 | 编号 | 优先级 | 任务 | 完成条件 | 依赖 | 状态 |
 |---|---|---|---|---|---|
-| FE-001 | P0 | 应用框架和仪表盘 | 导航、状态、费用和健康信息 | INF-005,BE-007 | 未开始 |
-| FE-002 | P0 | 商品和单图上传 | 输入校验和第二张图片限制可见 | BE-001,BE-002 | 未开始 |
+| FE-001 | P0 | 应用框架和仪表盘 | 导航、状态、费用和健康信息 | INF-005,BE-007 | 已完成 |
+| FE-002 | P0 | 商品和单图上传 | 输入校验和第二张图片限制可见 | BE-001,BE-002 | 已完成 |
 | FE-003 | P0 | 模特图审核页 | 原图对比、选择、拒绝和重生成 | AI-005 | 未开始 |
 | FE-004 | P0 | 任务详情页 | 时间线、镜头、错误、成本和重试 | BE-006,BE-007,VID-002 | 未开始 |
 | FE-005 | P0 | 最终审核页 | 播放、审核、镜头重生成和下载 | VID-008 | 未开始 |
-| FE-006 | P1 | CSV 导入页 | 逐行校验和批量提交 | BE-008 | 未开始 |
-| FE-007 | P1 | 批次页 | 暂停、恢复、取消和进度 | BE-009 | 未开始 |
+| FE-006 | P1 | CSV 导入页 | 逐行校验和批量提交 | BE-008 | 已完成 |
+| FE-007 | P1 | 批次页 | 暂停、恢复、取消和进度 | BE-009 | 已完成 |
 | FE-008 | P1 | 设置页 | Provider Profile、API Key、Base URL、Model Name、测试、预算、并发和存储 | INF-006,ARCH-007 | 未开始 |
 
 ### 19.7 OPS/QA：运行与验收
@@ -763,6 +800,11 @@ FAILED_ASSET_RETENTION_DAYS=30
 | QA-006 | P1 | 50 SKU 压力测试 | 无任务丢失，形成成本和耗时报告 | FE-007,OPS-001,OPS-002 | 未开始 |
 | QA-007 | P0 | Windows 安装测试 | 60 分钟内安装并生成测试视频 | OPS-006,QA-005 | 未开始 |
 | QA-008 | P0 | 业务验收 | 负责人签署上线清单 | QA-005,QA-007 | 未开始 |
+
+#### 19.7 实施记录（2026-08-18）
+
+- `FE-001`、`FE-002`、`FE-006`、`FE-007` 已完成。本轮交付 `frontend/src/App.tsx` 和 `frontend/src/styles.css` 的本地管理工作台：仪表盘指标与健康状态、商品创建和单图上传、CSV 导入结果、任务创建/启动、批次创建及启动/暂停/恢复/取消；新增 `GET /api/v1/batches` 支持批次列表刷新恢复，并补充批次列表接口测试。全程只调用本地内部接口，不调用图片、视频或语音供应商 API。
+- 验收证据：`npm run build` 通过；`python -m pytest` 通过 45 项；`python -m compileall -q backend worker tests` 通过；浏览器验收通过默认桌面视图和 `390x844` 窄屏视图，导航、空态、表单、错误提示和批次视图均可加载，窄屏导航按钮具备可访问名称。
 
 ## 20. 里程碑
 

@@ -1,0 +1,201 @@
+{
+  "schema_version": "poc.image-model-validation.v1",
+  "task_id": "POC-005",
+  "status": "not_run",
+  "configuration": {
+    "provider_code": "openai_compatible",
+    "base_url": "https://api.openai.com/v1",
+    "model_name": "image2",
+    "api_key_configured": false
+  },
+  "prompt": {
+    "version": "image-poc.v1",
+    "base": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style."
+  },
+  "limits": {
+    "max_rounds_per_sku": 2,
+    "candidates_per_round": 2,
+    "min_approved_skus_for_go": 8
+  },
+  "review_fields": [
+    "decision",
+    "color_preserved",
+    "silhouette_preserved",
+    "primary_pattern_preserved",
+    "front_design_visible",
+    "major_occlusion",
+    "notes"
+  ],
+  "runs": [
+    {
+      "sku": "POC-SKU-001",
+      "name": "Classic Crew T-Shirt",
+      "input_image": "images/POC-SKU-001.png",
+      "prompt": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style. Verified product selling points, use only as visible context: crew neckline; short sleeves; straight hem. Must keep these front features exactly: solid light-blue color; crew neckline; short sleeves; straight hem.",
+      "status": "not_run",
+      "rounds": [],
+      "manual_review": {
+        "decision": null,
+        "color_preserved": null,
+        "silhouette_preserved": null,
+        "primary_pattern_preserved": null,
+        "front_design_visible": null,
+        "major_occlusion": null,
+        "notes": ""
+      }
+    },
+    {
+      "sku": "POC-SKU-002",
+      "name": "Stripe Oxford Shirt",
+      "input_image": "images/POC-SKU-002.png",
+      "prompt": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style. Verified product selling points, use only as visible context: button front; button-down collar; left chest pocket. Must keep these front features exactly: thin navy vertical stripes; button-down collar; long sleeves; left chest pocket.",
+      "status": "not_run",
+      "rounds": [],
+      "manual_review": {
+        "decision": null,
+        "color_preserved": null,
+        "silhouette_preserved": null,
+        "primary_pattern_preserved": null,
+        "front_design_visible": null,
+        "major_occlusion": null,
+        "notes": ""
+      }
+    },
+    {
+      "sku": "POC-SKU-003",
+      "name": "Floral Midi Dress",
+      "input_image": "images/POC-SKU-003.png",
+      "prompt": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style. Verified product selling points, use only as visible context: V-neckline; short sleeves; midi length. Must keep these front features exactly: navy base color; small pink floral print; V-neckline; defined waist seam; midi hem.",
+      "status": "not_run",
+      "rounds": [],
+      "manual_review": {
+        "decision": null,
+        "color_preserved": null,
+        "silhouette_preserved": null,
+        "primary_pattern_preserved": null,
+        "front_design_visible": null,
+        "major_occlusion": null,
+        "notes": ""
+      }
+    },
+    {
+      "sku": "POC-SKU-004",
+      "name": "Utility Field Jacket",
+      "input_image": "images/POC-SKU-004.png",
+      "prompt": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style. Verified product selling points, use only as visible context: stand collar; front zip closure; two patch pockets. Must keep these front features exactly: solid olive color; stand collar; front zipper; two symmetrical patch pockets; long sleeves.",
+      "status": "not_run",
+      "rounds": [],
+      "manual_review": {
+        "decision": null,
+        "color_preserved": null,
+        "silhouette_preserved": null,
+        "primary_pattern_preserved": null,
+        "front_design_visible": null,
+        "major_occlusion": null,
+        "notes": ""
+      }
+    },
+    {
+      "sku": "POC-SKU-005",
+      "name": "Wide-Leg Trousers",
+      "input_image": "images/POC-SKU-005.png",
+      "prompt": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style. Verified product selling points, use only as visible context: high-rise waist; front pleats; wide-leg silhouette. Must keep these front features exactly: solid charcoal color; high-rise waistband; two front pleats; wide straight legs; full length.",
+      "status": "not_run",
+      "rounds": [],
+      "manual_review": {
+        "decision": null,
+        "color_preserved": null,
+        "silhouette_preserved": null,
+        "primary_pattern_preserved": null,
+        "front_design_visible": null,
+        "major_occlusion": null,
+        "notes": ""
+      }
+    },
+    {
+      "sku": "POC-SKU-006",
+      "name": "Pleated Midi Skirt",
+      "input_image": "images/POC-SKU-006.png",
+      "prompt": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style. Verified product selling points, use only as visible context: high waistband; knife pleats; midi hem. Must keep these front features exactly: solid cream color; high waistband; even knife pleats; midi length; straight hem.",
+      "status": "not_run",
+      "rounds": [],
+      "manual_review": {
+        "decision": null,
+        "color_preserved": null,
+        "silhouette_preserved": null,
+        "primary_pattern_preserved": null,
+        "front_design_visible": null,
+        "major_occlusion": null,
+        "notes": ""
+      }
+    },
+    {
+      "sku": "POC-SKU-007",
+      "name": "Small Mark Hoodie",
+      "input_image": "images/POC-SKU-007.png",
+      "prompt": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style. Verified product selling points, use only as visible context: drawstring hood; kangaroo pocket; ribbed cuffs. Must keep these front features exactly: solid black color; drawstring hood; front kangaroo pocket; ribbed cuffs; small white chest mark.",
+      "status": "not_run",
+      "rounds": [],
+      "manual_review": {
+        "decision": null,
+        "color_preserved": null,
+        "silhouette_preserved": null,
+        "primary_pattern_preserved": null,
+        "front_design_visible": null,
+        "major_occlusion": null,
+        "notes": ""
+      }
+    },
+    {
+      "sku": "POC-SKU-008",
+      "name": "Grey Ribbed Turtleneck",
+      "input_image": "images/user-provided/POC-SKU-008.png",
+      "prompt": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style. Verified product selling points, use only as visible context: high neckline; long fitted sleeves; vertical rib-knit surface. Must keep these front features exactly: heather-grey color; high folded neckline; long fitted sleeves; vertical rib-knit texture; fitted body silhouette.",
+      "status": "not_run",
+      "rounds": [],
+      "manual_review": {
+        "decision": null,
+        "color_preserved": null,
+        "silhouette_preserved": null,
+        "primary_pattern_preserved": null,
+        "front_design_visible": null,
+        "major_occlusion": null,
+        "notes": ""
+      }
+    },
+    {
+      "sku": "POC-SKU-009",
+      "name": "Yellow Ruffle Peplum Top",
+      "input_image": "images/user-provided/POC-SKU-009.png",
+      "prompt": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style. Verified product selling points, use only as visible context: sleeveless cut; V-shaped neckline; layered ruffle waist. Must keep these front features exactly: yellow color; sleeveless shoulders; V-shaped neckline; front tie detail; double layered ruffle waist.",
+      "status": "not_run",
+      "rounds": [],
+      "manual_review": {
+        "decision": null,
+        "color_preserved": null,
+        "silhouette_preserved": null,
+        "primary_pattern_preserved": null,
+        "front_design_visible": null,
+        "major_occlusion": null,
+        "notes": ""
+      }
+    },
+    {
+      "sku": "POC-SKU-010",
+      "name": "White Puff-Sleeve Blouse",
+      "input_image": "images/user-provided/POC-SKU-010.png",
+      "prompt": "Create a realistic vertical fashion product image using the uploaded garment as the only garment reference. Show one adult model wearing the exact garment. Keep the visible front silhouette, color, neckline, sleeves, hem, fabric appearance, prints, seams, buttons, zippers, and logo placement unchanged. Do not redesign the garment, add details, invent a back view, or add text. Keep the front clearly visible and avoid large occlusions. Vertical 9:16, natural fashion UGC style. Verified product selling points, use only as visible context: wide pointed collar; front button placket; puff sleeves. Must keep these front features exactly: white color; wide pointed collar; front button placket; three-quarter puff sleeves; gathered sleeve cuffs.",
+      "status": "not_run",
+      "rounds": [],
+      "manual_review": {
+        "decision": null,
+        "color_preserved": null,
+        "silhouette_preserved": null,
+        "primary_pattern_preserved": null,
+        "front_design_visible": null,
+        "major_occlusion": null,
+        "notes": ""
+      }
+    }
+  ]
+}

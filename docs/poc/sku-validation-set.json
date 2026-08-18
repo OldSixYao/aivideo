@@ -1,0 +1,186 @@
+{
+  "schema_version": "poc.sku-validation-set.v1",
+  "dataset_id": "fashion-provider-poc-001",
+  "status": "mixed_fixture",
+  "source_type": "mixed_fixture",
+  "source_note": "Seven records use deterministic synthetic fixtures and three use user-provided candidate images. Their selling points are provisional visual inferences authorized for this POC and must be replaced or confirmed with approved real SKU facts before formal business acceptance.",
+  "image_contract": {
+    "format": "PNG",
+    "minimum_short_edge": 1024,
+    "maximum_file_bytes": 15728640,
+    "background": "white",
+    "minimum_background_channel": 240,
+    "subject": "single front-facing garment, no person, no other product",
+    "declared_garment_area_ratio": [0.6, 0.9]
+  },
+  "coverage_requirements": {
+    "categories": ["T-shirt", "shirt", "dress", "jacket", "trousers", "skirt"],
+    "visual_tags": ["solid", "stripe", "print", "small_logo", "dark", "light"]
+  },
+  "candidate_assets": [
+    {
+      "candidate_id": "POC-CAND-001",
+      "status": "candidate",
+      "name": "Light Blue Ruffle-Sleeve Blouse",
+      "category": "blouse",
+      "color_name": "light blue",
+      "selling_points": ["V-shaped neckline", "ruffle shoulder sleeves", "front button placket", "long sleeves"],
+      "must_keep_features": ["light-blue color", "V-shaped neckline", "ruffle shoulder details", "front buttons", "gathered long sleeves"],
+      "image": "images/user-provided/POC-CAND-001.png",
+      "facts_status": "provisional_visual_inference",
+      "source": {
+        "original_file": "temp/女装_上衣_English_United_States_gpt_image_2_2026-08-18T13-11-19-120Z.png",
+        "sha256": "95dba6ca885f1107beb4f7f6731deca92ef3c9c4c84937199847e1600afb63a3"
+      }
+    },
+    {
+      "candidate_id": "POC-REJECTED-001",
+      "status": "rejected_multi_garment",
+      "name": "Ivory Tie-Waist Top and Wide-Leg Trousers Set",
+      "category": "set",
+      "color_name": "ivory",
+      "selling_points": ["sleeveless top", "tie waist detail", "wide-leg trousers"],
+      "must_keep_features": ["ivory color", "sleeveless top", "waist tie", "wide-leg trouser silhouette"],
+      "image": null,
+      "facts_status": "provisional_visual_inference",
+      "source": {
+        "original_file": "temp/女装_整套_English_United_States_gpt_image_2_2026-08-18T13-11-41-719Z.png",
+        "sha256": "6d11119ff0345d3b1adfbbbefd6937b96689f31186cc2e57609a213347daa5c9"
+      }
+    }
+  ],
+  "products": [
+    {
+      "sku": "POC-SKU-001",
+      "name": "Classic Crew T-Shirt",
+      "category": "T-shirt",
+      "color_name": "light blue",
+      "material": "cotton jersey",
+      "selling_points": ["crew neckline", "short sleeves", "straight hem"],
+      "must_keep_features": ["solid light-blue color", "crew neckline", "short sleeves", "straight hem"],
+      "coverage_tags": ["solid", "light"],
+      "image": "images/POC-SKU-001.png",
+      "render_style": "tshirt_solid"
+    },
+    {
+      "sku": "POC-SKU-002",
+      "name": "Stripe Oxford Shirt",
+      "category": "shirt",
+      "color_name": "white and navy",
+      "material": "cotton oxford",
+      "selling_points": ["button front", "button-down collar", "left chest pocket"],
+      "must_keep_features": ["thin navy vertical stripes", "button-down collar", "long sleeves", "left chest pocket"],
+      "coverage_tags": ["stripe", "light"],
+      "image": "images/POC-SKU-002.png",
+      "render_style": "shirt_stripe"
+    },
+    {
+      "sku": "POC-SKU-003",
+      "name": "Floral Midi Dress",
+      "category": "dress",
+      "color_name": "navy floral",
+      "material": "woven fabric",
+      "selling_points": ["V-neckline", "short sleeves", "midi length"],
+      "must_keep_features": ["navy base color", "small pink floral print", "V-neckline", "defined waist seam", "midi hem"],
+      "coverage_tags": ["print", "dark"],
+      "image": "images/POC-SKU-003.png",
+      "render_style": "dress_floral"
+    },
+    {
+      "sku": "POC-SKU-004",
+      "name": "Utility Field Jacket",
+      "category": "jacket",
+      "color_name": "olive",
+      "material": "cotton twill",
+      "selling_points": ["stand collar", "front zip closure", "two patch pockets"],
+      "must_keep_features": ["solid olive color", "stand collar", "front zipper", "two symmetrical patch pockets", "long sleeves"],
+      "coverage_tags": ["solid", "dark"],
+      "image": "images/POC-SKU-004.png",
+      "render_style": "jacket_utility"
+    },
+    {
+      "sku": "POC-SKU-005",
+      "name": "Wide-Leg Trousers",
+      "category": "trousers",
+      "color_name": "charcoal",
+      "material": "woven suiting fabric",
+      "selling_points": ["high-rise waist", "front pleats", "wide-leg silhouette"],
+      "must_keep_features": ["solid charcoal color", "high-rise waistband", "two front pleats", "wide straight legs", "full length"],
+      "coverage_tags": ["solid", "dark"],
+      "image": "images/POC-SKU-005.png",
+      "render_style": "trousers_wide"
+    },
+    {
+      "sku": "POC-SKU-006",
+      "name": "Pleated Midi Skirt",
+      "category": "skirt",
+      "color_name": "cream",
+      "material": "polyester chiffon",
+      "selling_points": ["high waistband", "knife pleats", "midi hem"],
+      "must_keep_features": ["solid cream color", "high waistband", "even knife pleats", "midi length", "straight hem"],
+      "coverage_tags": ["solid", "light"],
+      "image": "images/POC-SKU-006.png",
+      "render_style": "skirt_pleated"
+    },
+    {
+      "sku": "POC-SKU-007",
+      "name": "Small Mark Hoodie",
+      "category": "hoodie",
+      "color_name": "black",
+      "material": "cotton fleece",
+      "selling_points": ["drawstring hood", "kangaroo pocket", "ribbed cuffs"],
+      "must_keep_features": ["solid black color", "drawstring hood", "front kangaroo pocket", "ribbed cuffs", "small white chest mark"],
+      "coverage_tags": ["solid", "small_logo", "dark"],
+      "image": "images/POC-SKU-007.png",
+      "render_style": "hoodie_mark"
+    },
+    {
+      "sku": "POC-SKU-008",
+      "name": "Grey Ribbed Turtleneck",
+      "category": "knit top",
+      "color_name": "grey",
+      "selling_points": ["high neckline", "long fitted sleeves", "vertical rib-knit surface"],
+      "must_keep_features": ["heather-grey color", "high folded neckline", "long fitted sleeves", "vertical rib-knit texture", "fitted body silhouette"],
+      "coverage_tags": ["solid", "dark"],
+      "image": "images/user-provided/POC-SKU-008.png",
+      "source": {
+        "type": "user_provided_candidate",
+        "original_file": "temp/女装_上衣_English_United_States_gpt_image_2_2026-08-18T13-09-27-486Z.png",
+        "sha256": "0f75bc90ba18e4d0716fc117f871962fffb8e73d8ff9973d7db869bf859c5630",
+        "facts_status": "provisional_visual_inference"
+      }
+    },
+    {
+      "sku": "POC-SKU-009",
+      "name": "Yellow Ruffle Peplum Top",
+      "category": "sleeveless top",
+      "color_name": "yellow",
+      "selling_points": ["sleeveless cut", "V-shaped neckline", "layered ruffle waist"],
+      "must_keep_features": ["yellow color", "sleeveless shoulders", "V-shaped neckline", "front tie detail", "double layered ruffle waist"],
+      "coverage_tags": ["solid", "light"],
+      "image": "images/user-provided/POC-SKU-009.png",
+      "source": {
+        "type": "user_provided_candidate",
+        "original_file": "temp/女装_上衣_English_United_States_gpt_image_2_2026-08-18T13-11-11-790Z.png",
+        "sha256": "10965d236d22050ac017c832c703dd7686a1bca59e288611221d705f0fa37ae4",
+        "facts_status": "provisional_visual_inference"
+      }
+    },
+    {
+      "sku": "POC-SKU-010",
+      "name": "White Puff-Sleeve Blouse",
+      "category": "blouse",
+      "color_name": "white",
+      "selling_points": ["wide pointed collar", "front button placket", "puff sleeves"],
+      "must_keep_features": ["white color", "wide pointed collar", "front button placket", "three-quarter puff sleeves", "gathered sleeve cuffs"],
+      "coverage_tags": ["solid", "light"],
+      "image": "images/user-provided/POC-SKU-010.png",
+      "source": {
+        "type": "user_provided_candidate",
+        "original_file": "temp/女装_上衣_English_United_States_gpt_image_2_2026-08-18T13-11-11-968Z.png",
+        "sha256": "f3070fe7b9bbdf9220c99f599383841347e84bcb93ad80a6c42428a5ab15bee8",
+        "facts_status": "provisional_visual_inference"
+      }
+    }
+  ]
+}
